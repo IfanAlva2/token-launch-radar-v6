@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Token Radar v6 ranks pre-token protocols by expected value: a log-log regression of launch value on TVL, fitted on the snapshot's live-token protocols and tested held-out twice, times fitted launch odds; off-list protocols price at half. Sortable board, detail view with farm plans.">
+<title>Token Radar — pre-token protocols ranked by expected value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<main id="board" tabindex="-1" aria-busy="true"></main>
+<noscript>
+  <div class="noscript">
+    <h1>Token Radar</h1>
+    <p>Token Radar ranks pre-token protocols by expected value from a frozen DefiLlama snapshot. Launch value is a direct log-log regression of market cap on TVL, fitted on the snapshot's live-token protocols and tested held-out twice with a noise control; growth and age were tested as value terms and dropped, so the value is TVL alone. Launch odds come from a fitted logistic model on age alone; protocols off the 40-protocol watchlist and above its $50M TVL floor price at half with a visible flag. The board needs JavaScript: it sorts and filters the ranking and opens a detail view with the model, comps and a farm plan.</p>
+  </div>
+</noscript>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
