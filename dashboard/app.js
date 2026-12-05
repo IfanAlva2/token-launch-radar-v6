@@ -48,7 +48,8 @@
     return Math.max(1, Math.round(launch));
   }
   function oddsOf(row, model) {
-    var age = row.age_days === null || row.age_days === undefined ? model.unknown_age_days : row.age_days;
+    // Age-unknown rows use the board's median age (423d), not the 365d fallback.
+    var age = row.age_days == null ? (DATA.board_median_age_days || model.unknown_age_days) : row.age_days;
     var z = model.odds_intercept + model.odds_coef * Math.log(1 + age / 365);
     var p = 1 / (1 + Math.exp(-z));
     if (p < model.odds_floor) p = model.odds_floor;

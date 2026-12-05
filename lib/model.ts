@@ -444,6 +444,12 @@ export interface RadarData {
   floor_usd: number;
   model: ModelConstants;
   model_version: string;
+  /** The board's median age in days, as the board itself computed it: the
+   * age the 7 rows with no listing date are scored at. The dashboard must
+   * use this number when it recomputes a row, not model.unknown_age_days
+   * (365), or its recomputation disagrees with the board by ~14% on those
+   * rows. Falls back to unknown_age_days only when no board row has an age. */
+  board_median_age_days: number;
   watchlist_size: number;
   board_size: number;
   early_size: number;
@@ -1791,6 +1797,13 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
   const stats = categoryStats(liveSet);
   const early = board.filter((r) => !snapshot.watchlist.includes(r.slug)).length;
   const offList = board.filter((r) => r.off_list).length;
+  // The board's median age, from the board's own rows (the same known-age
+  // set buildBoard used): the age the age-unknown rows were scored at. The
+  // dashboard recomputes a row from data.js, so this number has to travel
+  // with the data — the declared fallback (365) is not the board's median
+  // (423) and would make the dashboard disagree with the board.
+  const boardMedianAge =
+    median(board.map((r) => r.age_days).filter((a): a is number => a !== null)) ?? model.unknown_age_days;
   // Coverage: every protocol in the snapshot, in exactly one bucket.
   const withToken = snapshot.protocols.filter((p) => p.mcap_usd !== null).length;
   const liveCex = snapshot.protocols.filter((p) => p.mcap_usd !== null && p.category === 'CEX').length;
@@ -1827,6 +1840,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
       odds_coef: oddsModel.coef,
     },
     model_version: MODEL_VERSION,
+    board_median_age_days: boardMedianAge,
     watchlist_size: snapshot.watchlist.length,
     board_size: board.length,
     early_size: early,
